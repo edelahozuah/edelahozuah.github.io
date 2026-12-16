@@ -122,10 +122,18 @@ button.btn.mini { padding: 2px 8px; font-size: 0.82rem; min-width: 28px; }
 #hostB { right: -60px; }
 .col { display: flex; flex-direction: column; }
 .tic { height: 60px; font: 0.74rem var(--mono); color: var(--muted); padding-top: 14px; text-align: right; padding-right: 8px; }
-.campos { display: grid; grid-template-columns: 58px 58px 82px 52px 52px 64px; grid-template-rows: 19px 1fr; gap: 1px; background: var(--rejilla); border: 1px solid var(--rejilla); height: 48px; margin-bottom: 12px; }
-.campos > span { background: var(--suave); font-size: 0.7rem; color: var(--muted); display: flex; align-items: center; justify-content: center; user-select: none; }
-.campos input { border: 0; border-radius: 0; width: 100%; height: 100%; text-align: center; font: 500 0.84rem var(--mono); color: var(--fg); padding: 0 2px; background: var(--lienzo); min-width: 0; }
-.campos input:focus-visible { outline: 2px solid var(--trama); outline-offset: -2px; }
+/* Cada fila: la tabla de campos del segmento y, si se anota, la VC del host por fuera (no es un campo del segmento). */
+.fila-t { display: flex; gap: 6px; height: 60px; align-items: flex-start; }
+.campos { display: grid; grid-template-columns: 58px 58px 82px 52px 52px 64px; grid-template-rows: 19px 1fr; gap: 1px; background: var(--rejilla); border: 1px solid var(--rejilla); height: 48px; }
+.campos > span, .vc > span { background: var(--suave); font-size: 0.7rem; color: var(--muted); display: flex; align-items: center; justify-content: center; user-select: none; }
+.campos input, .vc input { border: 0; border-radius: 0; width: 100%; height: 100%; text-align: center; font: 500 0.84rem var(--mono); color: var(--fg); padding: 0 2px; background: var(--lienzo); min-width: 0; }
+.campos input:focus-visible, .vc input:focus-visible { outline: 2px solid var(--trama); outline-offset: -2px; }
+.vc { display: grid; grid-template-columns: 52px 66px; grid-template-rows: 19px 1fr; gap: 1px; background: var(--trama); border: 1px solid var(--trama); height: 48px; }
+.vc > span { color: var(--trama); font-weight: 600; }
+/* La VC y el umbral vigentes (los últimos anotados más arriba) se ven atenuados en las filas sin valor. */
+.vc input::placeholder { color: var(--muted); opacity: .55; }
+.panel label.chk { display: flex; gap: 8px; align-items: flex-start; cursor: pointer; font-size: 0.88rem; }
+.panel label.chk input { margin-top: 3px; }
 .campos input::-webkit-calendar-picker-indicator { display: none !important; }
 .campos.hl { background: var(--sel); border-color: var(--sel); }
 .campos.hl input { background: var(--camino); }
@@ -187,7 +195,7 @@ button.btn.mini { padding: 2px 8px; font-size: 0.82rem; min-width: 28px; }
 }
 </style>
 <!-- estilo-sitio:inicio -->
-<meta name="description" content="The worksheet for the TCP exercises, in the browser: one row per tick, the table of fields of each segment (SN, AN, Flags, W, MSS and Data) on each side and the two time lines. Draw the segments, which arrive half a tick later, mark the lost ones, add timers and save or export your exercises.">
+<meta name="description" content="The worksheet for the TCP exercises, in the browser: one row per tick, the table of fields of each segment (SN, AN, Flags, W, MSS and Data) on each side and the two time lines. Draw the segments, which arrive half a tick later, mark the lost ones, add timers, annotate each host&#x27;s congestion window and ssthresh and save or export your exercises.">
 <meta name="author" content="Enrique de la Hoz">
 <link rel="canonical" href="https://edelahozuah.github.io/docencia/ar1/transporte/plantilla-tcp-en.html">
 <link rel="alternate" hreflang="en" href="https://edelahozuah.github.io/docencia/ar1/transporte/plantilla-tcp-en.html">
@@ -196,7 +204,7 @@ button.btn.mini { padding: 2px 8px; font-size: 0.82rem; min-width: 28px; }
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Enrique de la Hoz">
 <meta property="og:title" content="TCP diagram template">
-<meta property="og:description" content="The worksheet for the TCP exercises, in the browser: one row per tick, the table of fields of each segment (SN, AN, Flags, W, MSS and Data) on each side and the two time lines. Draw the segments, which arrive half a tick later, mark the lost ones, add timers and save or export your exercises.">
+<meta property="og:description" content="The worksheet for the TCP exercises, in the browser: one row per tick, the table of fields of each segment (SN, AN, Flags, W, MSS and Data) on each side and the two time lines. Draw the segments, which arrive half a tick later, mark the lost ones, add timers, annotate each host&#x27;s congestion window and ssthresh and save or export your exercises.">
 <meta property="og:url" content="https://edelahozuah.github.io/docencia/ar1/transporte/plantilla-tcp-en.html">
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="https://edelahozuah.github.io/assets/img/recursos/plantilla-tcp.jpg">
@@ -208,7 +216,7 @@ button.btn.mini { padding: 2px 8px; font-size: 0.82rem; min-width: 28px; }
  "@id": "https://edelahozuah.github.io/docencia/ar1/transporte/plantilla-tcp-en.html",
  "url": "https://edelahozuah.github.io/docencia/ar1/transporte/plantilla-tcp-en.html",
  "name": "TCP diagram template",
- "description": "A blank worksheet for solving TCP exercises by hand (connection establishment and teardown, sequence and acknowledgment numbers, window, MSS, losses and retransmissions). Time runs downwards in ticks: each row has, on each side, the table of fields of the segment that host sends in that tick (SN, AN, Flags, W, MSS and Data) and, in the middle, the time lines of the two hosts. Clicking a point on the sender's line draws the segment, which reaches the other end half a tick later; each arrow can be marked as lost (it is cut with a cross), labelled (for example, RTO or duplicate ACK), coloured, reversed or deleted. Timers (such as the RTO) are drawn on a host's line in half-tick steps, with their start, duration and label. The host names and the number of ticks can be changed, and each exercise has a name and a box for the statement and notes. It neither grades nor gives the solution: it is the medium in which the student reasons. Exercises are saved in the browser, exported and imported as JSON files to move them to another computer or hand them in, and printed on A4. It includes an example with the three-way handshake and one data segment with its ACK and its RTO.",
+ "description": "A blank worksheet for solving TCP exercises by hand (connection establishment and teardown, sequence and acknowledgment numbers, window, MSS, losses, retransmissions and congestion control). Time runs downwards in ticks: each row has, on each side, the table of fields of the segment that host sends in that tick (SN, AN, Flags, W, MSS and Data) and, in the middle, the time lines of the two hosts. Clicking a point on the sender's line draws the segment, which reaches the other end half a tick later; each arrow can be marked as lost (it is cut with a cross), labelled (for example, RTO or duplicate ACK), coloured, reversed or deleted. Timers (such as the RTO) are drawn on a host's line in half-tick steps, with their start, duration and label. When the exercise asks for it, two boxes per tick next to each host's table hold the congestion window (cwnd) and ssthresh: the value is written only in the tick where it changes, and the following ticks show the current one faded. The host names and the number of ticks can be changed, and each exercise has a name and a box for the statement and notes. It neither grades nor gives the solution: it is the medium in which the student reasons. Exercises are saved in the browser, exported and imported as JSON files to move them to another computer or hand them in, and printed on A4. It includes an example with the three-way handshake and one data segment with its ACK, its RTO and cwnd in slow start.",
  "inLanguage": "en",
  "learningResourceType": "interactive visualization",
  "interactivityType": "active",
@@ -235,6 +243,8 @@ button.btn.mini { padding: 2px 8px; font-size: 0.82rem; min-width: 28px; }
   "MSS",
   "loss and retransmission",
   "retransmission timer (RTO)",
+  "congestion window",
+  "slow start threshold",
   "timing diagram"
  ],
  "image": "https://edelahozuah.github.io/assets/img/recursos/plantilla-tcp.jpg",
@@ -313,6 +323,7 @@ hecho=true;enviar(0);}
         <h2>Exercise</h2>
         <input type="text" id="nombre" placeholder="Exercise name" aria-label="Exercise name" autocomplete="off">
         <textarea id="notas" placeholder="Statement and notes: ISN, MSS, windows, losses, timers…" aria-label="Statement and notes"></textarea>
+        <label class="chk"><input type="checkbox" id="cVC"> Annotate each host’s congestion window (cwnd) and ssthresh</label>
         <div class="fila">
           <button type="button" class="btn prim" id="bGuardar">Save</button>
           <button type="button" class="btn" id="bCopia">Save a copy</button>
@@ -344,6 +355,7 @@ hecho=true;enviar(0);}
           <li>Fill in the fields in the sender's table, in the row of the tick it leaves.</li>
           <li>Click an arrow to mark it as lost, give it a label or a colour, reverse it or delete it (Del).</li>
           <li>For a <b>timer</b>, click a host's time line between two ticks, or “⏱ Timer” in a segment's bar to start it when the segment leaves. It moves in half ticks.</li>
+          <li>With “Annotate the congestion window” the <b>cwnd</b> and <b>ssthresh</b> boxes appear outside each table: write the new value only in the tick where it changes; the following ticks show the current value faded.</li>
           <li>Enter and the ↑ ↓ arrows move between rows; Ctrl/⌘ + S saves.</li>
         </ul>
       </section>
@@ -384,7 +396,9 @@ hecho=true;enviar(0);}
   'use strict';
   const CLAVE = 'plantilla-tcp:v1', CLAVE_TEMA = 'plantilla-tcp:tema', CLAVE_PANEL = 'plantilla-tcp:panel';
   const CAMPOS = ['SN', 'AN', 'Flags', 'W', 'MSS', 'Datos'];
-  const ROTULO = { SN: 'SN', AN: 'AN', Flags: 'Flags', W: 'W', MSS: 'MSS', Datos: 'Data' };
+  const CONGESTION = ['VC', 'Umbral'];  // ventana de congestión y umbral del host en ese tic (opcionales)
+  const CLAVES = [...CAMPOS, ...CONGESTION];
+  const ROTULO = { SN: 'SN', AN: 'AN', Flags: 'Flags', W: 'W', MSS: 'MSS', Datos: 'Data', VC: 'cwnd', Umbral: 'ssthresh' };
   const LOCALE = 'en-GB';
   const FILA = 60, Y0 = 24, ANCHO = 220, XA = 6, XB = ANCHO - 6;
   const FILAS = 18, MIN_FILAS = 4, MAX_FILAS = 60;
@@ -404,10 +418,10 @@ hecho=true;enviar(0);}
     catch { hayAlmacen = false; return false; }
   }
   const nuevoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-  const filaVacia = () => Object.fromEntries(CAMPOS.map(c => [c, '']));
+  const filaVacia = () => Object.fromEntries(CLAVES.map(c => [c, '']));
 
   function enBlanco() {
-    return { id: null, name: '', notes: '', hostA: 'Host A', hostB: 'Host B', rows: FILAS,
+    return { id: null, name: '', notes: '', hostA: 'Host A', hostB: 'Host B', rows: FILAS, cwnd: false,
              cells: { A: Array.from({ length: FILAS }, filaVacia), B: Array.from({ length: FILAS }, filaVacia) },
              arrows: [], timers: [], created: null, updated: null };
   }
@@ -430,10 +444,11 @@ hecho=true;enviar(0);}
     e.id = typeof x.id === 'string' ? x.id : null;
     e.name = String(x.name ?? ''); e.notes = String(x.notes ?? '');
     e.hostA = String(x.hostA ?? 'Host A'); e.hostB = String(x.hostB ?? 'Host B');
+    e.cwnd = !!x.cwnd;
     e.rows = Math.min(MAX_FILAS, Math.max(MIN_FILAS, parseInt(x.rows, 10) || FILAS));
     for (const s of ['A', 'B']) {
       const src = x.cells && Array.isArray(x.cells[s]) ? x.cells[s] : [];
-      e.cells[s] = Array.from({ length: e.rows }, (_, i) => Object.fromEntries(CAMPOS.map(c => [c, String(src[i]?.[c] ?? '')])));
+      e.cells[s] = Array.from({ length: e.rows }, (_, i) => Object.fromEntries(CLAVES.map(c => [c, String(src[i]?.[c] ?? '')])));
     }
     const vistos = new Set();
     e.arrows = (Array.isArray(x.arrows) ? x.arrows : [])
@@ -500,6 +515,7 @@ hecho=true;enviar(0);}
     cur = ex; sel = null;
     $('nombre').value = cur.name; $('notas').value = cur.notes;
     $('hostA').value = cur.hostA; $('hostB').value = cur.hostB;
+    $('cVC').checked = cur.cwnd;
     pintarTablas(); pintarMedio(); pintarBarra(); pintarLista(); marcar(false);
   }
   function guardar(copia) {
@@ -545,45 +561,73 @@ hecho=true;enviar(0);}
   function ejemplo() {
     const ex = enBlanco();
     ex.name = 'Example: handshake and one data segment';
-    ex.notes = 'A opens a connection to B. A’s ISN = 100, B’s ISN = 300, MSS = 1000 B. A sends 1000 B of data and starts the RTO, which stops when the ACK arrives. Each segment takes half a tick to arrive.';
+    ex.notes = 'A opens a connection to B. A’s ISN = 100, B’s ISN = 300, MSS = 1000 B. A sends 1000 B of data and starts the RTO, which stops when the ACK arrives. Each segment takes half a tick to arrive. cwnd and ssthresh in MSS: A starts in slow start with cwnd = 1 and ssthresh = 8, and cwnd goes up to 2 when the ACK arrives.';
+    ex.cwnd = true;
     const pon = (s, r, v) => Object.assign(ex.cells[s][r], v);
     pon('A', 0, { SN: '100', Flags: 'SYN', W: '4000', MSS: '1000' });
     pon('B', 1, { SN: '300', AN: '101', Flags: 'SYN, ACK', W: '3000', MSS: '1000' });
     pon('A', 2, { SN: '101', AN: '301', Flags: 'ACK', W: '4000' });
     pon('A', 3, { SN: '101', AN: '301', Flags: 'PSH, ACK', W: '4000', Datos: '1000' });
     pon('B', 4, { SN: '301', AN: '1101', Flags: 'ACK', W: '2000' });
+    pon('A', 2, { VC: '1', Umbral: '8' }); pon('A', 5, { VC: '2' });
     ex.arrows = [['A', 0], ['B', 1], ['A', 2], ['A', 3], ['B', 4]].map(([f, r]) => ({ id: nuevoId(), from: f, r1: r, lost: false, label: '', color: '' }));
     ex.timers = [{ id: nuevoId(), side: 'A', t1: 3, dur: 1.5, label: 'RTO', color: '' }];
     abrir(ex); marcar(true);
   }
 
   // ---------- tablas ----------
-  function tabla(s, i) {
+  function casillas(clase, campos, s, i) {
     const t = document.createElement('div');
-    t.className = 'campos'; t.dataset.s = s; t.dataset.r = i;
-    for (const c of CAMPOS) { const h = document.createElement('span'); h.textContent = ROTULO[c]; t.appendChild(h); }
-    for (const c of CAMPOS) {
+    t.className = clase;
+    for (const c of campos) { const h = document.createElement('span'); h.textContent = ROTULO[c]; t.appendChild(h); }
+    for (const c of campos) {
       const inp = document.createElement('input');
       inp.type = 'text'; inp.value = cur.cells[s][i][c]; inp.dataset.c = c;
       inp.autocomplete = 'off'; inp.spellcheck = false;
       inp.setAttribute('aria-label', `${s === 'A' ? cur.hostA : cur.hostB}, tick ${i + 1}, ${ROTULO[c]}`);
       if (c === 'Flags') inp.setAttribute('list', 'listaFlags');
-      inp.addEventListener('input', () => { cur.cells[s][i][c] = inp.value; marcar(); });
+      inp.addEventListener('input', () => { cur.cells[s][i][c] = inp.value; marcar(); if (CONGESTION.includes(c)) vigentes(s); });
       inp.addEventListener('keydown', e => moverse(e, s, i, c));
       t.appendChild(inp);
     }
     return t;
   }
+  // Una fila: la tabla del segmento y, si el ejercicio anota la congestión, VC y umbral por el lado de fuera.
+  function tabla(s, i) {
+    const f = document.createElement('div');
+    f.className = 'fila-t'; f.dataset.s = s; f.dataset.r = i;
+    const t = casillas('campos', CAMPOS, s, i);
+    t.dataset.s = s; t.dataset.r = i;
+    f.appendChild(t);
+    if (cur.cwnd) {
+      const v = casillas('vc', CONGESTION, s, i);
+      v.title = 'Congestion window and ssthresh of ' + ((s === 'A' ? cur.hostA : cur.hostB) || s);
+      if (s === 'A') f.prepend(v); else f.appendChild(v);
+    }
+    return f;
+  }
+  // En las filas sin VC (o umbral) escrita se muestra, atenuada, la última anotada más arriba.
+  function vigentes(s) {
+    for (const c of CONGESTION) {
+      let ult = '';
+      for (let i = 0; i < cur.rows; i++) {
+        const v = cur.cells[s][i][c].trim(), inp = celda(s, i, c);
+        if (inp) inp.placeholder = v ? '' : ult;
+        if (v) ult = v;
+      }
+    }
+  }
   function pintarTablas() {
     for (const s of ['A', 'B']) {
       const col = $('col' + s); col.textContent = '';
       for (let i = 0; i < cur.rows; i++) col.appendChild(tabla(s, i));
+      vigentes(s);
     }
     const tics = $('tics'); tics.textContent = '';
     for (let i = 0; i < cur.rows; i++) { const d = document.createElement('div'); d.className = 'tic'; d.textContent = i + 1; tics.appendChild(d); }
     resaltar();
   }
-  const celda = (s, i, c) => document.querySelector(`.campos[data-s="${s}"][data-r="${i}"] input[data-c="${c}"]`);
+  const celda = (s, i, c) => document.querySelector(`.fila-t[data-s="${s}"][data-r="${i}"] input[data-c="${c}"]`);
   function moverse(e, s, i, c) {
     let d = 0;
     if (e.key === 'Enter' || e.key === 'ArrowDown') d = 1; else if (e.key === 'ArrowUp') d = -1;
@@ -822,7 +866,7 @@ hecho=true;enviar(0);}
     n = Math.max(MIN_FILAS, Math.min(MAX_FILAS, n));
     if (n < cur.rows) {
       const u = cur.rows - 1;
-      const usada = CAMPOS.some(c => cur.cells.A[u][c] || cur.cells.B[u][c]) || cur.arrows.some(a => a.r1 === u)
+      const usada = CLAVES.some(c => cur.cells.A[u][c] || cur.cells.B[u][c]) || cur.arrows.some(a => a.r1 === u)
         || cur.timers.some(t => t.t1 + t.dur > u - 0.5);
       if (usada && !confirm('The last tick has data, segments or timers. Remove it anyway?')) return;
       cur.arrows = cur.arrows.filter(a => a.r1 < n);
@@ -863,6 +907,8 @@ hecho=true;enviar(0);}
   $('nombre').addEventListener('input', () => { cur.name = $('nombre').value; marcar(); });
   $('nombre').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
   $('notas').addEventListener('input', () => { cur.notes = $('notas').value; marcar(); });
+  // Ocultar la VC no borra lo anotado: vuelve a aparecer al activarla.
+  $('cVC').addEventListener('change', e => { cur.cwnd = e.target.checked; marcar(); pintarTablas(); });
   for (const s of ['A', 'B']) $('host' + s).addEventListener('input', e => { cur['host' + s] = e.target.value; marcar(); if (sel) pintarBarra(); });
   $('bNuevo').onclick = () => { if (descartar()) { abrir(enBlanco()); $('nombre').focus(); } };
   $('bEjemplo').onclick = () => { if (descartar()) ejemplo(); };
@@ -881,6 +927,6 @@ hecho=true;enviar(0);}
   abrir(enBlanco());
 })();
 </script>
-<!-- acerca-sitio:inicio --><section class="sitio-acerca" aria-labelledby="sitio-acerca-t"><h2 id="sitio-acerca-t">About this visualization</h2><p>A blank worksheet for solving TCP exercises by hand (connection establishment and teardown, sequence and acknowledgment numbers, window, MSS, losses and retransmissions). Time runs downwards in ticks: each row has, on each side, the table of fields of the segment that host sends in that tick (SN, AN, Flags, W, MSS and Data) and, in the middle, the time lines of the two hosts. Clicking a point on the sender&#x27;s line draws the segment, which reaches the other end half a tick later; each arrow can be marked as lost (it is cut with a cross), labelled (for example, RTO or duplicate ACK), coloured, reversed or deleted. Timers (such as the RTO) are drawn on a host&#x27;s line in half-tick steps, with their start, duration and label. The host names and the number of ticks can be changed, and each exercise has a name and a box for the statement and notes. It neither grades nor gives the solution: it is the medium in which the student reasons. Exercises are saved in the browser, exported and imported as JSON files to move them to another computer or hand them in, and printed on A4. It includes an example with the three-way handshake and one data segment with its ACK and its RTO.</p><p><b>Concepts:</b> TCP segment, sequence number, acknowledgment number, SYN, ACK, FIN and RST flags, three-way handshake, connection teardown, receive window, MSS, loss and retransmission, retransmission timer (RTO), timing diagram.</p><p class="sitio-pie"><a href="/en/teaching/ar1/">Network Architecture I</a>, Session 3.3 · Enrique de la Hoz, University of Alcalá · License <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license">CC BY-SA 4.0</a> · <a href="https://github.com/edelahozuah/computer-networks-visualizations">Source and catalogue on GitHub</a> · DOI <a href="https://doi.org/10.5281/zenodo.23285664">10.5281/zenodo.23285664</a></p></section><!-- acerca-sitio:fin -->
+<!-- acerca-sitio:inicio --><section class="sitio-acerca" aria-labelledby="sitio-acerca-t"><h2 id="sitio-acerca-t">About this visualization</h2><p>A blank worksheet for solving TCP exercises by hand (connection establishment and teardown, sequence and acknowledgment numbers, window, MSS, losses, retransmissions and congestion control). Time runs downwards in ticks: each row has, on each side, the table of fields of the segment that host sends in that tick (SN, AN, Flags, W, MSS and Data) and, in the middle, the time lines of the two hosts. Clicking a point on the sender&#x27;s line draws the segment, which reaches the other end half a tick later; each arrow can be marked as lost (it is cut with a cross), labelled (for example, RTO or duplicate ACK), coloured, reversed or deleted. Timers (such as the RTO) are drawn on a host&#x27;s line in half-tick steps, with their start, duration and label. When the exercise asks for it, two boxes per tick next to each host&#x27;s table hold the congestion window (cwnd) and ssthresh: the value is written only in the tick where it changes, and the following ticks show the current one faded. The host names and the number of ticks can be changed, and each exercise has a name and a box for the statement and notes. It neither grades nor gives the solution: it is the medium in which the student reasons. Exercises are saved in the browser, exported and imported as JSON files to move them to another computer or hand them in, and printed on A4. It includes an example with the three-way handshake and one data segment with its ACK, its RTO and cwnd in slow start.</p><p><b>Concepts:</b> TCP segment, sequence number, acknowledgment number, SYN, ACK, FIN and RST flags, three-way handshake, connection teardown, receive window, MSS, loss and retransmission, retransmission timer (RTO), congestion window, slow start threshold, timing diagram.</p><p class="sitio-pie"><a href="/en/teaching/ar1/">Network Architecture I</a>, Session 3.3 · Enrique de la Hoz, University of Alcalá · License <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license">CC BY-SA 4.0</a> · <a href="https://github.com/edelahozuah/computer-networks-visualizations">Source and catalogue on GitHub</a> · DOI <a href="https://doi.org/10.5281/zenodo.23285664">10.5281/zenodo.23285664</a></p></section><!-- acerca-sitio:fin -->
 </body>
 </html>

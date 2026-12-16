@@ -122,10 +122,18 @@ button.btn.mini { padding: 2px 8px; font-size: 0.82rem; min-width: 28px; }
 #hostB { right: -60px; }
 .col { display: flex; flex-direction: column; }
 .tic { height: 60px; font: 0.74rem var(--mono); color: var(--muted); padding-top: 14px; text-align: right; padding-right: 8px; }
-.campos { display: grid; grid-template-columns: 58px 58px 82px 52px 52px 64px; grid-template-rows: 19px 1fr; gap: 1px; background: var(--rejilla); border: 1px solid var(--rejilla); height: 48px; margin-bottom: 12px; }
-.campos > span { background: var(--suave); font-size: 0.7rem; color: var(--muted); display: flex; align-items: center; justify-content: center; user-select: none; }
-.campos input { border: 0; border-radius: 0; width: 100%; height: 100%; text-align: center; font: 500 0.84rem var(--mono); color: var(--fg); padding: 0 2px; background: var(--lienzo); min-width: 0; }
-.campos input:focus-visible { outline: 2px solid var(--trama); outline-offset: -2px; }
+/* Cada fila: la tabla de campos del segmento y, si se anota, la VC del host por fuera (no es un campo del segmento). */
+.fila-t { display: flex; gap: 6px; height: 60px; align-items: flex-start; }
+.campos { display: grid; grid-template-columns: 58px 58px 82px 52px 52px 64px; grid-template-rows: 19px 1fr; gap: 1px; background: var(--rejilla); border: 1px solid var(--rejilla); height: 48px; }
+.campos > span, .vc > span { background: var(--suave); font-size: 0.7rem; color: var(--muted); display: flex; align-items: center; justify-content: center; user-select: none; }
+.campos input, .vc input { border: 0; border-radius: 0; width: 100%; height: 100%; text-align: center; font: 500 0.84rem var(--mono); color: var(--fg); padding: 0 2px; background: var(--lienzo); min-width: 0; }
+.campos input:focus-visible, .vc input:focus-visible { outline: 2px solid var(--trama); outline-offset: -2px; }
+.vc { display: grid; grid-template-columns: 52px 66px; grid-template-rows: 19px 1fr; gap: 1px; background: var(--trama); border: 1px solid var(--trama); height: 48px; }
+.vc > span { color: var(--trama); font-weight: 600; }
+/* La VC y el umbral vigentes (los últimos anotados más arriba) se ven atenuados en las filas sin valor. */
+.vc input::placeholder { color: var(--muted); opacity: .55; }
+.panel label.chk { display: flex; gap: 8px; align-items: flex-start; cursor: pointer; font-size: 0.88rem; }
+.panel label.chk input { margin-top: 3px; }
 .campos input::-webkit-calendar-picker-indicator { display: none !important; }
 .campos.hl { background: var(--sel); border-color: var(--sel); }
 .campos.hl input { background: var(--camino); }
@@ -187,7 +195,7 @@ button.btn.mini { padding: 2px 8px; font-size: 0.82rem; min-width: 28px; }
 }
 </style>
 <!-- estilo-sitio:inicio -->
-<meta name="description" content="La plantilla de los ejercicios de TCP, en el navegador: una fila por tic, la tabla de campos de cada segmento (SN, AN, Flags, W, MSS y Datos) a cada lado y las dos líneas de tiempo. Dibuja los segmentos, que llegan medio tic después, marca los perdidos, añade temporizadores y guarda o exporta tus ejercicios.">
+<meta name="description" content="La plantilla de los ejercicios de TCP, en el navegador: una fila por tic, la tabla de campos de cada segmento (SN, AN, Flags, W, MSS y Datos) a cada lado y las dos líneas de tiempo. Dibuja los segmentos, que llegan medio tic después, marca los perdidos, añade temporizadores, anota la ventana de congestión y el umbral de cada host y guarda o exporta tus ejercicios.">
 <meta name="author" content="Enrique de la Hoz">
 <link rel="canonical" href="https://edelahozuah.github.io/docencia/ar1/transporte/plantilla-tcp.html">
 <link rel="alternate" hreflang="es" href="https://edelahozuah.github.io/docencia/ar1/transporte/plantilla-tcp.html">
@@ -196,7 +204,7 @@ button.btn.mini { padding: 2px 8px; font-size: 0.82rem; min-width: 28px; }
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Enrique de la Hoz">
 <meta property="og:title" content="Plantilla para diagramas TCP">
-<meta property="og:description" content="La plantilla de los ejercicios de TCP, en el navegador: una fila por tic, la tabla de campos de cada segmento (SN, AN, Flags, W, MSS y Datos) a cada lado y las dos líneas de tiempo. Dibuja los segmentos, que llegan medio tic después, marca los perdidos, añade temporizadores y guarda o exporta tus ejercicios.">
+<meta property="og:description" content="La plantilla de los ejercicios de TCP, en el navegador: una fila por tic, la tabla de campos de cada segmento (SN, AN, Flags, W, MSS y Datos) a cada lado y las dos líneas de tiempo. Dibuja los segmentos, que llegan medio tic después, marca los perdidos, añade temporizadores, anota la ventana de congestión y el umbral de cada host y guarda o exporta tus ejercicios.">
 <meta property="og:url" content="https://edelahozuah.github.io/docencia/ar1/transporte/plantilla-tcp.html">
 <meta property="og:locale" content="es_ES">
 <meta property="og:image" content="https://edelahozuah.github.io/assets/img/recursos/plantilla-tcp.jpg">
@@ -208,7 +216,7 @@ button.btn.mini { padding: 2px 8px; font-size: 0.82rem; min-width: 28px; }
  "@id": "https://edelahozuah.github.io/docencia/ar1/transporte/plantilla-tcp.html",
  "url": "https://edelahozuah.github.io/docencia/ar1/transporte/plantilla-tcp.html",
  "name": "Plantilla para diagramas TCP",
- "description": "Plantilla en blanco para resolver a mano los ejercicios de TCP (establecimiento y cierre de la conexión, números de secuencia y de reconocimiento, ventana, MSS, pérdidas y retransmisiones). El tiempo avanza hacia abajo en tics: cada fila tiene, a cada lado, la tabla de campos del segmento que envía ese host en ese tic (SN, AN, Flags, W, MSS y Datos) y, en medio, las líneas de tiempo de los dos hosts. Al pulsar un punto de la línea del emisor se dibuja el segmento, que llega al otro extremo medio tic después; cada flecha se puede marcar como perdida (se corta con una cruz), etiquetar (por ejemplo, RTO o ACK duplicado), colorear, invertir o borrar. Sobre la línea de un host se dibujan temporizadores (como el RTO) en pasos de medio tic, con su inicio, duración y etiqueta. Los nombres de los hosts y el número de tics se pueden cambiar, y cada ejercicio lleva un nombre y un cuadro para el enunciado y las anotaciones. No corrige ni da la solución: es el soporte en el que el estudiante razona. Los ejercicios se guardan en el navegador, se exportan e importan como ficheros JSON para cambiar de equipo o entregarlos, y se imprimen en A4. Incluye un ejemplo con el establecimiento en tres pasos y un segmento de datos con su ACK y su RTO.",
+ "description": "Plantilla en blanco para resolver a mano los ejercicios de TCP (establecimiento y cierre de la conexión, números de secuencia y de reconocimiento, ventana, MSS, pérdidas, retransmisiones y control de congestión). El tiempo avanza hacia abajo en tics: cada fila tiene, a cada lado, la tabla de campos del segmento que envía ese host en ese tic (SN, AN, Flags, W, MSS y Datos) y, en medio, las líneas de tiempo de los dos hosts. Al pulsar un punto de la línea del emisor se dibuja el segmento, que llega al otro extremo medio tic después; cada flecha se puede marcar como perdida (se corta con una cruz), etiquetar (por ejemplo, RTO o ACK duplicado), colorear, invertir o borrar. Sobre la línea de un host se dibujan temporizadores (como el RTO) en pasos de medio tic, con su inicio, duración y etiqueta. Si el ejercicio lo pide, junto a la tabla de cada host aparecen dos casillas por tic para la ventana de congestión (VC) y el umbral: se escribe el valor solo en el tic en que cambia y en los siguientes se ve atenuado el vigente. Los nombres de los hosts y el número de tics se pueden cambiar, y cada ejercicio lleva un nombre y un cuadro para el enunciado y las anotaciones. No corrige ni da la solución: es el soporte en el que el estudiante razona. Los ejercicios se guardan en el navegador, se exportan e importan como ficheros JSON para cambiar de equipo o entregarlos, y se imprimen en A4. Incluye un ejemplo con el establecimiento en tres pasos y un segmento de datos con su ACK, su RTO y la VC en arranque lento.",
  "inLanguage": "es",
  "learningResourceType": "visualización interactiva",
  "interactivityType": "active",
@@ -235,6 +243,8 @@ button.btn.mini { padding: 2px 8px; font-size: 0.82rem; min-width: 28px; }
   "MSS",
   "pérdida y retransmisión",
   "temporizador de retransmisión (RTO)",
+  "ventana de congestión",
+  "umbral de arranque lento",
   "diagrama de tiempos"
  ],
  "image": "https://edelahozuah.github.io/assets/img/recursos/plantilla-tcp.jpg",
@@ -313,6 +323,7 @@ hecho=true;enviar(0);}
         <h2>Ejercicio</h2>
         <input type="text" id="nombre" placeholder="Nombre del ejercicio" aria-label="Nombre del ejercicio" autocomplete="off">
         <textarea id="notas" placeholder="Enunciado y anotaciones: ISN, MSS, ventanas, pérdidas, temporizadores…" aria-label="Enunciado y anotaciones"></textarea>
+        <label class="chk"><input type="checkbox" id="cVC"> Anotar la ventana de congestión (VC) y el umbral de cada host</label>
         <div class="fila">
           <button type="button" class="btn prim" id="bGuardar">Guardar</button>
           <button type="button" class="btn" id="bCopia">Guardar copia</button>
@@ -344,6 +355,7 @@ hecho=true;enviar(0);}
           <li>Rellena los campos en la tabla del emisor, en la fila del tic en que sale.</li>
           <li>Pulsa una flecha para marcarla como perdida, ponerle una etiqueta o un color, invertirla o borrarla (Supr).</li>
           <li>Para un <b>temporizador</b>, pulsa la línea de tiempo de un host entre dos tics, o «⏱ Temporizador» en la barra de un segmento para arrancarlo cuando sale. Se ajusta en medios tics.</li>
+          <li>Con «Anotar la ventana de congestión» aparecen las casillas <b>VC</b> y <b>Umbral</b> por fuera de cada tabla: escribe el nuevo valor solo en el tic en que cambia; en los siguientes se ve atenuado el valor vigente.</li>
           <li>Intro y las flechas ↑ ↓ mueven entre filas; Ctrl/⌘ + S guarda.</li>
         </ul>
       </section>
@@ -384,7 +396,9 @@ hecho=true;enviar(0);}
   'use strict';
   const CLAVE = 'plantilla-tcp:v1', CLAVE_TEMA = 'plantilla-tcp:tema', CLAVE_PANEL = 'plantilla-tcp:panel';
   const CAMPOS = ['SN', 'AN', 'Flags', 'W', 'MSS', 'Datos'];
-  const ROTULO = { SN: 'SN', AN: 'AN', Flags: 'Flags', W: 'W', MSS: 'MSS', Datos: 'Datos' };
+  const CONGESTION = ['VC', 'Umbral'];  // ventana de congestión y umbral del host en ese tic (opcionales)
+  const CLAVES = [...CAMPOS, ...CONGESTION];
+  const ROTULO = { SN: 'SN', AN: 'AN', Flags: 'Flags', W: 'W', MSS: 'MSS', Datos: 'Datos', VC: 'VC', Umbral: 'Umbral' };
   const LOCALE = 'es-ES';
   const FILA = 60, Y0 = 24, ANCHO = 220, XA = 6, XB = ANCHO - 6;
   const FILAS = 18, MIN_FILAS = 4, MAX_FILAS = 60;
@@ -404,10 +418,10 @@ hecho=true;enviar(0);}
     catch { hayAlmacen = false; return false; }
   }
   const nuevoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-  const filaVacia = () => Object.fromEntries(CAMPOS.map(c => [c, '']));
+  const filaVacia = () => Object.fromEntries(CLAVES.map(c => [c, '']));
 
   function enBlanco() {
-    return { id: null, name: '', notes: '', hostA: 'Host A', hostB: 'Host B', rows: FILAS,
+    return { id: null, name: '', notes: '', hostA: 'Host A', hostB: 'Host B', rows: FILAS, cwnd: false,
              cells: { A: Array.from({ length: FILAS }, filaVacia), B: Array.from({ length: FILAS }, filaVacia) },
              arrows: [], timers: [], created: null, updated: null };
   }
@@ -430,10 +444,11 @@ hecho=true;enviar(0);}
     e.id = typeof x.id === 'string' ? x.id : null;
     e.name = String(x.name ?? ''); e.notes = String(x.notes ?? '');
     e.hostA = String(x.hostA ?? 'Host A'); e.hostB = String(x.hostB ?? 'Host B');
+    e.cwnd = !!x.cwnd;
     e.rows = Math.min(MAX_FILAS, Math.max(MIN_FILAS, parseInt(x.rows, 10) || FILAS));
     for (const s of ['A', 'B']) {
       const src = x.cells && Array.isArray(x.cells[s]) ? x.cells[s] : [];
-      e.cells[s] = Array.from({ length: e.rows }, (_, i) => Object.fromEntries(CAMPOS.map(c => [c, String(src[i]?.[c] ?? '')])));
+      e.cells[s] = Array.from({ length: e.rows }, (_, i) => Object.fromEntries(CLAVES.map(c => [c, String(src[i]?.[c] ?? '')])));
     }
     const vistos = new Set();
     e.arrows = (Array.isArray(x.arrows) ? x.arrows : [])
@@ -500,6 +515,7 @@ hecho=true;enviar(0);}
     cur = ex; sel = null;
     $('nombre').value = cur.name; $('notas').value = cur.notes;
     $('hostA').value = cur.hostA; $('hostB').value = cur.hostB;
+    $('cVC').checked = cur.cwnd;
     pintarTablas(); pintarMedio(); pintarBarra(); pintarLista(); marcar(false);
   }
   function guardar(copia) {
@@ -545,45 +561,73 @@ hecho=true;enviar(0);}
   function ejemplo() {
     const ex = enBlanco();
     ex.name = 'Ejemplo: establecimiento y un segmento de datos';
-    ex.notes = 'A abre una conexión con B. ISN de A = 100, ISN de B = 300, MSS = 1000 B. A envía 1000 B de datos y arranca el RTO, que se detiene al llegar el ACK. Cada segmento tarda medio tic en llegar.';
+    ex.notes = 'A abre una conexión con B. ISN de A = 100, ISN de B = 300, MSS = 1000 B. A envía 1000 B de datos y arranca el RTO, que se detiene al llegar el ACK. Cada segmento tarda medio tic en llegar. VC y umbral en MSS: A empieza en arranque lento con VC = 1 y umbral = 8, y la VC sube a 2 al recibir el ACK.';
+    ex.cwnd = true;
     const pon = (s, r, v) => Object.assign(ex.cells[s][r], v);
     pon('A', 0, { SN: '100', Flags: 'SYN', W: '4000', MSS: '1000' });
     pon('B', 1, { SN: '300', AN: '101', Flags: 'SYN, ACK', W: '3000', MSS: '1000' });
     pon('A', 2, { SN: '101', AN: '301', Flags: 'ACK', W: '4000' });
     pon('A', 3, { SN: '101', AN: '301', Flags: 'PSH, ACK', W: '4000', Datos: '1000' });
     pon('B', 4, { SN: '301', AN: '1101', Flags: 'ACK', W: '2000' });
+    pon('A', 2, { VC: '1', Umbral: '8' }); pon('A', 5, { VC: '2' });
     ex.arrows = [['A', 0], ['B', 1], ['A', 2], ['A', 3], ['B', 4]].map(([f, r]) => ({ id: nuevoId(), from: f, r1: r, lost: false, label: '', color: '' }));
     ex.timers = [{ id: nuevoId(), side: 'A', t1: 3, dur: 1.5, label: 'RTO', color: '' }];
     abrir(ex); marcar(true);
   }
 
   // ---------- tablas ----------
-  function tabla(s, i) {
+  function casillas(clase, campos, s, i) {
     const t = document.createElement('div');
-    t.className = 'campos'; t.dataset.s = s; t.dataset.r = i;
-    for (const c of CAMPOS) { const h = document.createElement('span'); h.textContent = ROTULO[c]; t.appendChild(h); }
-    for (const c of CAMPOS) {
+    t.className = clase;
+    for (const c of campos) { const h = document.createElement('span'); h.textContent = ROTULO[c]; t.appendChild(h); }
+    for (const c of campos) {
       const inp = document.createElement('input');
       inp.type = 'text'; inp.value = cur.cells[s][i][c]; inp.dataset.c = c;
       inp.autocomplete = 'off'; inp.spellcheck = false;
       inp.setAttribute('aria-label', `${s === 'A' ? cur.hostA : cur.hostB}, tic ${i + 1}, ${ROTULO[c]}`);
       if (c === 'Flags') inp.setAttribute('list', 'listaFlags');
-      inp.addEventListener('input', () => { cur.cells[s][i][c] = inp.value; marcar(); });
+      inp.addEventListener('input', () => { cur.cells[s][i][c] = inp.value; marcar(); if (CONGESTION.includes(c)) vigentes(s); });
       inp.addEventListener('keydown', e => moverse(e, s, i, c));
       t.appendChild(inp);
     }
     return t;
   }
+  // Una fila: la tabla del segmento y, si el ejercicio anota la congestión, VC y umbral por el lado de fuera.
+  function tabla(s, i) {
+    const f = document.createElement('div');
+    f.className = 'fila-t'; f.dataset.s = s; f.dataset.r = i;
+    const t = casillas('campos', CAMPOS, s, i);
+    t.dataset.s = s; t.dataset.r = i;
+    f.appendChild(t);
+    if (cur.cwnd) {
+      const v = casillas('vc', CONGESTION, s, i);
+      v.title = 'Ventana de congestión y umbral de ' + ((s === 'A' ? cur.hostA : cur.hostB) || s);
+      if (s === 'A') f.prepend(v); else f.appendChild(v);
+    }
+    return f;
+  }
+  // En las filas sin VC (o umbral) escrita se muestra, atenuada, la última anotada más arriba.
+  function vigentes(s) {
+    for (const c of CONGESTION) {
+      let ult = '';
+      for (let i = 0; i < cur.rows; i++) {
+        const v = cur.cells[s][i][c].trim(), inp = celda(s, i, c);
+        if (inp) inp.placeholder = v ? '' : ult;
+        if (v) ult = v;
+      }
+    }
+  }
   function pintarTablas() {
     for (const s of ['A', 'B']) {
       const col = $('col' + s); col.textContent = '';
       for (let i = 0; i < cur.rows; i++) col.appendChild(tabla(s, i));
+      vigentes(s);
     }
     const tics = $('tics'); tics.textContent = '';
     for (let i = 0; i < cur.rows; i++) { const d = document.createElement('div'); d.className = 'tic'; d.textContent = i + 1; tics.appendChild(d); }
     resaltar();
   }
-  const celda = (s, i, c) => document.querySelector(`.campos[data-s="${s}"][data-r="${i}"] input[data-c="${c}"]`);
+  const celda = (s, i, c) => document.querySelector(`.fila-t[data-s="${s}"][data-r="${i}"] input[data-c="${c}"]`);
   function moverse(e, s, i, c) {
     let d = 0;
     if (e.key === 'Enter' || e.key === 'ArrowDown') d = 1; else if (e.key === 'ArrowUp') d = -1;
@@ -822,7 +866,7 @@ hecho=true;enviar(0);}
     n = Math.max(MIN_FILAS, Math.min(MAX_FILAS, n));
     if (n < cur.rows) {
       const u = cur.rows - 1;
-      const usada = CAMPOS.some(c => cur.cells.A[u][c] || cur.cells.B[u][c]) || cur.arrows.some(a => a.r1 === u)
+      const usada = CLAVES.some(c => cur.cells.A[u][c] || cur.cells.B[u][c]) || cur.arrows.some(a => a.r1 === u)
         || cur.timers.some(t => t.t1 + t.dur > u - 0.5);
       if (usada && !confirm('El último tic tiene datos, segmentos o temporizadores. ¿Quitarlo igualmente?')) return;
       cur.arrows = cur.arrows.filter(a => a.r1 < n);
@@ -863,6 +907,8 @@ hecho=true;enviar(0);}
   $('nombre').addEventListener('input', () => { cur.name = $('nombre').value; marcar(); });
   $('nombre').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
   $('notas').addEventListener('input', () => { cur.notes = $('notas').value; marcar(); });
+  // Ocultar la VC no borra lo anotado: vuelve a aparecer al activarla.
+  $('cVC').addEventListener('change', e => { cur.cwnd = e.target.checked; marcar(); pintarTablas(); });
   for (const s of ['A', 'B']) $('host' + s).addEventListener('input', e => { cur['host' + s] = e.target.value; marcar(); if (sel) pintarBarra(); });
   $('bNuevo').onclick = () => { if (descartar()) { abrir(enBlanco()); $('nombre').focus(); } };
   $('bEjemplo').onclick = () => { if (descartar()) ejemplo(); };
@@ -881,6 +927,6 @@ hecho=true;enviar(0);}
   abrir(enBlanco());
 })();
 </script>
-<!-- acerca-sitio:inicio --><section class="sitio-acerca" aria-labelledby="sitio-acerca-t"><h2 id="sitio-acerca-t">Sobre esta visualización</h2><p>Plantilla en blanco para resolver a mano los ejercicios de TCP (establecimiento y cierre de la conexión, números de secuencia y de reconocimiento, ventana, MSS, pérdidas y retransmisiones). El tiempo avanza hacia abajo en tics: cada fila tiene, a cada lado, la tabla de campos del segmento que envía ese host en ese tic (SN, AN, Flags, W, MSS y Datos) y, en medio, las líneas de tiempo de los dos hosts. Al pulsar un punto de la línea del emisor se dibuja el segmento, que llega al otro extremo medio tic después; cada flecha se puede marcar como perdida (se corta con una cruz), etiquetar (por ejemplo, RTO o ACK duplicado), colorear, invertir o borrar. Sobre la línea de un host se dibujan temporizadores (como el RTO) en pasos de medio tic, con su inicio, duración y etiqueta. Los nombres de los hosts y el número de tics se pueden cambiar, y cada ejercicio lleva un nombre y un cuadro para el enunciado y las anotaciones. No corrige ni da la solución: es el soporte en el que el estudiante razona. Los ejercicios se guardan en el navegador, se exportan e importan como ficheros JSON para cambiar de equipo o entregarlos, y se imprimen en A4. Incluye un ejemplo con el establecimiento en tres pasos y un segmento de datos con su ACK y su RTO.</p><p><b>Conceptos:</b> segmento TCP, número de secuencia, número de reconocimiento, flags SYN, ACK, FIN y RST, establecimiento en tres pasos, cierre de la conexión, ventana de recepción, MSS, pérdida y retransmisión, temporizador de retransmisión (RTO), diagrama de tiempos.</p><p class="sitio-pie"><a href="/docencia/ar1/">Arquitectura de Redes I</a>, Sesión 3.3 · Enrique de la Hoz, Universidad de Alcalá · Licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license">CC BY-SA 4.0</a> · <a href="https://github.com/edelahozuah/computer-networks-visualizations">Original y catálogo en GitHub</a> · DOI <a href="https://doi.org/10.5281/zenodo.23285664">10.5281/zenodo.23285664</a></p></section><!-- acerca-sitio:fin -->
+<!-- acerca-sitio:inicio --><section class="sitio-acerca" aria-labelledby="sitio-acerca-t"><h2 id="sitio-acerca-t">Sobre esta visualización</h2><p>Plantilla en blanco para resolver a mano los ejercicios de TCP (establecimiento y cierre de la conexión, números de secuencia y de reconocimiento, ventana, MSS, pérdidas, retransmisiones y control de congestión). El tiempo avanza hacia abajo en tics: cada fila tiene, a cada lado, la tabla de campos del segmento que envía ese host en ese tic (SN, AN, Flags, W, MSS y Datos) y, en medio, las líneas de tiempo de los dos hosts. Al pulsar un punto de la línea del emisor se dibuja el segmento, que llega al otro extremo medio tic después; cada flecha se puede marcar como perdida (se corta con una cruz), etiquetar (por ejemplo, RTO o ACK duplicado), colorear, invertir o borrar. Sobre la línea de un host se dibujan temporizadores (como el RTO) en pasos de medio tic, con su inicio, duración y etiqueta. Si el ejercicio lo pide, junto a la tabla de cada host aparecen dos casillas por tic para la ventana de congestión (VC) y el umbral: se escribe el valor solo en el tic en que cambia y en los siguientes se ve atenuado el vigente. Los nombres de los hosts y el número de tics se pueden cambiar, y cada ejercicio lleva un nombre y un cuadro para el enunciado y las anotaciones. No corrige ni da la solución: es el soporte en el que el estudiante razona. Los ejercicios se guardan en el navegador, se exportan e importan como ficheros JSON para cambiar de equipo o entregarlos, y se imprimen en A4. Incluye un ejemplo con el establecimiento en tres pasos y un segmento de datos con su ACK, su RTO y la VC en arranque lento.</p><p><b>Conceptos:</b> segmento TCP, número de secuencia, número de reconocimiento, flags SYN, ACK, FIN y RST, establecimiento en tres pasos, cierre de la conexión, ventana de recepción, MSS, pérdida y retransmisión, temporizador de retransmisión (RTO), ventana de congestión, umbral de arranque lento, diagrama de tiempos.</p><p class="sitio-pie"><a href="/docencia/ar1/">Arquitectura de Redes I</a>, Sesión 3.3 · Enrique de la Hoz, Universidad de Alcalá · Licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license">CC BY-SA 4.0</a> · <a href="https://github.com/edelahozuah/computer-networks-visualizations">Original y catálogo en GitHub</a> · DOI <a href="https://doi.org/10.5281/zenodo.23285664">10.5281/zenodo.23285664</a></p></section><!-- acerca-sitio:fin -->
 </body>
 </html>
